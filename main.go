@@ -4,12 +4,10 @@ import (
 	"fmt"
 	"net/http"
 	"context"
-	"time"
 
 	"github.com/joho/godotenv"
 
 	"fitness/repo"
-	"fitness/domain"
 )
 
 func home(w http.ResponseWriter, r *http.Request) {
@@ -31,17 +29,11 @@ func main() {
 	defer rp.Db.Close()
 	fmt.Println("Подключение к базе прошло удачно")
 
-	w := domain.Workout{
-		Title: "Утренний пилатес",
-		TrainerId: 1,
-		StartTime: time.Now().Add(24 * time.Hour),
-		Seats: 10,
-	}
-	err = rp.WorkoutCreate(context.Background(), &w)
+	workouts, err := rp.WorkoutList(context.Background())
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println("Создана тренировка с номером:", w.WorkoutId)
+	fmt.Println("Тренировки:", workouts)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/{$}", home)
