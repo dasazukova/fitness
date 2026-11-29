@@ -3,11 +3,11 @@ package main
 import (
 	"fmt"
 	"net/http"
-	"context"
 
 	"github.com/joho/godotenv"
 
 	"fitness/repo"
+	"fitness/handles"
 )
 
 func home(w http.ResponseWriter, r *http.Request) {
@@ -29,20 +29,12 @@ func main() {
 	defer rp.Db.Close()
 	fmt.Println("Подключение к базе прошло удачно")
 
-	w, err := rp.WorkoutGet(context.Background(), 1)
-	if err != nil {
-		panic(err)
-	}
-	w.Seats = 15
-	err = rp.WorkoutUpdate(context.Background(), w)
-	if err != nil {
-		panic(err)
-	}
-	fmt.Println("Обновлено:", w.Title, w.Seats, "мест")
+	h := handles.New(rp)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/{$}", home)
 	mux.HandleFunc("/hello/{name}", hello)
+	mux.HandleFunc("/trainers", h.TrainerList)
 
 	srv := &http.Server{Addr: ":8080", Handler: mux}
 	err = srv.ListenAndServe()
