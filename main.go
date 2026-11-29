@@ -6,8 +6,8 @@ import (
 
 	"github.com/joho/godotenv"
 
-	"fitness/repo"
 	"fitness/handles"
+	"fitness/repo"
 )
 
 func home(w http.ResponseWriter, r *http.Request) {
@@ -35,6 +35,7 @@ func main() {
 	mux.HandleFunc("/{$}", home)
 	mux.HandleFunc("/hello/{name}", hello)
 	mux.HandleFunc("/trainers", h.TrainerList)
+	mux.HandleFunc("GET /trainers/new", h.TrainerForm)
 
 	srv := &http.Server{Addr: ":8080", Handler: mux}
 	err = srv.ListenAndServe()
