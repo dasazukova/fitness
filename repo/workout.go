@@ -36,3 +36,38 @@ func (r *Repo) WorkoutList(ctx context.Context) ([]domain.Workout, error) {
 	}
 	return list, nil
 }
+
+func (r *Repo) WorkoutGet(ctx context.Context, id int) (*domain.Workout, error) {
+	var w domain.Workout
+	err := r.Db.QueryRowContext(
+		ctx,
+		"SELECT workout_id, title, trainer_id, start_time, seats FROM workouts WHERE workout_id = $1",
+		id,
+	).Scan(&w.WorkoutId, &w.Title, &w.TrainerId, &w.StartTime, &w.Seats)
+	if err != nil {
+		return nil, err
+	}
+	return &w, nil
+}
+
+func (r *Repo) WorkoutUpdate(ctx context.Context, w *domain.Workout) error {
+	_, err := r.Db.ExecContext(
+		ctx,
+		"UPDATE workouts SET title = $1, trainer_id = $2, start_time = $3, seats = $4 WHERE workout_id = $5",
+		w.Title,
+		w.TrainerId,
+		w.StartTime,
+		w.Seats,
+		w.WorkoutId,
+	)
+	return err
+}
+
+func (r *Repo) WorkoutDelete(ctx context.Context, id int) error {
+	_, err := r.Db.ExecContext(
+		ctx,
+		"DELETE FROM workouts WHERE workout_id = $1",
+		id,
+	)
+	return err
+}
