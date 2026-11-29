@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"net/http"
 
@@ -27,6 +28,12 @@ func main() {
 	rp := repo.New()
 	defer rp.Db.Close()
 	fmt.Println("Подключение к базе прошло удачно")
+
+	trainers, err := rp.TrainerList(context.Background())
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("Тренеры:", trainers)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/{$}", home)
