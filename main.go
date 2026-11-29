@@ -29,11 +29,16 @@ func main() {
 	defer rp.Db.Close()
 	fmt.Println("Подключение к базе прошло удачно")
 
-	trainers, err := rp.TrainerList(context.Background())
+	t, err := rp.TrainerGet(context.Background(), 1)
 	if err != nil {
 		panic(err)
 	}
-	fmt.Println("Тренеры:", trainers)
+	t.Specialty = "Пилатес"
+	err = rp.TrainerUpdate(context.Background(), t)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Println("Обновлено:", t.TrainerName, t.Specialty)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/{$}", home)
