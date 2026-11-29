@@ -3,6 +3,7 @@ package handles
 import (
 	"fmt"
 	"net/http"
+	"strconv"
 
 	"fitness/domain"
 )
@@ -13,9 +14,15 @@ func (h *Handler) TrainerList(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	fmt.Fprint(w, "<h1>Тренеры</h1>")
 	for _, t := range list {
-		fmt.Fprintf(w, "%d. %s (%s)\n", t.TrainerId, t.TrainerName, t.Specialty)
+		fmt.Fprintf(w, `<p>%d. %s (%s)
+<form method="POST" action="/trainers/%d/delete" style="display:inline">
+<button type="submit">Удалить</button>
+</form></p>`, t.TrainerId, t.TrainerName, t.Specialty, t.TrainerId)
 	}
+	fmt.Fprint(w, `<p><a href="/trainers/new">Добавить тренера</a></p>`)
 }
 
 func (h *Handler) TrainerForm(w http.ResponseWriter, r *http.Request) {
@@ -34,6 +41,20 @@ func (h *Handler) TrainerCreate(w http.ResponseWriter, r *http.Request) {
 		Specialty: r.FormValue("specialty"),
 	}
 	err := h.repo.TrainerCreate(r.Context(), &t)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	http.Redirect(w, r, "/trainers", http.StatusSeeOther)
+}
+
+func (h *Handler) TrainerDelete(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	err = h.repo.TrainerDelete(r.Context(), id)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
