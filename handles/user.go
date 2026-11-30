@@ -32,10 +32,10 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	u := domain.User{
-		Login: login,
+		Login:        login,
 		PasswordHash: hash,
-		UserName: r.FormValue("userName"),
-		Role: "client",
+		UserName:     r.FormValue("userName"),
+		Role:         "client",
 	}
 	err = h.repo.UserCreate(r.Context(), &u)
 	if err != nil {

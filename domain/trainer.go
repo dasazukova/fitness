@@ -1,7 +1,7 @@
 package domain
 
 type Trainer struct {
-	TrainerId int
+	TrainerId   int
 	TrainerName string
-	Specialty string
+	Specialty   string
 }

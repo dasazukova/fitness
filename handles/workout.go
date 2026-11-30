@@ -132,10 +132,10 @@ func (h *Handler) WorkoutUpdate(w http.ResponseWriter, r *http.Request) {
 	}
 	wk := domain.Workout{
 		WorkoutId: id,
-		Title: r.FormValue("title"),
+		Title:     r.FormValue("title"),
 		TrainerId: trainerId,
 		StartTime: start,
-		Seats: seats,
+		Seats:     seats,
 	}
 	err = h.repo.WorkoutUpdate(r.Context(), &wk)
 	if err != nil {
