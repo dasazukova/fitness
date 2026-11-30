@@ -19,11 +19,13 @@ func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprint(w, "<h1>Тренировки</h1>")
 	for _, wk := range list {
 		fmt.Fprintf(w, `<p>%d. %s, тренер №%d, %s, мест: %d
+		<a href="/workouts/%d/edit">Изменить</a>
 		<form method="POST" action="/workouts/%d/delete" style="display:inline">
 		<button type="submit">Удалить</button>
 		</form></p>`,
 			wk.WorkoutId, wk.Title, wk.TrainerId,
-			wk.StartTime.Format("02.01.2006 15:04"), wk.Seats, wk.WorkoutId)
+			wk.StartTime.Format("02.01.2006 15:04"), wk.Seats,
+			wk.WorkoutId, wk.WorkoutId)
 	}
 	fmt.Fprint(w, `<p><a href="/workouts/new">Добавить тренировку</a></p>`)
 }
@@ -77,6 +79,65 @@ func (h *Handler) WorkoutDelete(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	err = h.repo.WorkoutDelete(r.Context(), id)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	http.Redirect(w, r, "/workouts", http.StatusSeeOther)
+}
+
+func (h *Handler) WorkoutEditForm(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	wk, err := h.repo.WorkoutGet(r.Context(), id)
+	if err != nil {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	fmt.Fprintf(w, `<h1>Изменить тренировку</h1>
+	<form method="POST" action="/workouts/%d/edit">
+	<p>Название: <input name="title" value="%s"></p>
+	<p>Номер тренера: <input name="trainerId" type="number" value="%d"></p>
+	<p>Начало: <input name="startTime" type="datetime-local" value="%s"></p>
+	<p>Мест: <input name="seats" type="number" value="%d"></p>
+	<button type="submit">Сохранить</button>
+	</form>`, wk.WorkoutId, wk.Title, wk.TrainerId,
+		wk.StartTime.Format("2006-01-02T15:04"), wk.Seats)
+}
+
+func (h *Handler) WorkoutUpdate(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	trainerId, err := strconv.Atoi(r.FormValue("trainerId"))
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	seats, err := strconv.Atoi(r.FormValue("seats"))
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	start, err := time.Parse("2006-01-02T15:04", r.FormValue("startTime"))
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	wk := domain.Workout{
+		WorkoutId: id,
+		Title: r.FormValue("title"),
+		TrainerId: trainerId,
+		StartTime: start,
+		Seats: seats,
+	}
+	err = h.repo.WorkoutUpdate(r.Context(), &wk)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
