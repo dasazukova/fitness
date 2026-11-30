@@ -34,12 +34,15 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/{$}", home)
 	mux.HandleFunc("/hello/{name}", hello)
+
 	mux.HandleFunc("/trainers", h.TrainerList)
 	mux.HandleFunc("GET /trainers/new", h.TrainerForm)
 	mux.HandleFunc("POST /trainers/new", h.TrainerCreate)
 	mux.HandleFunc("POST /trainers/{id}/delete", h.TrainerDelete)
 	mux.HandleFunc("GET /trainers/{id}/edit", h.TrainerEditForm)
 	mux.HandleFunc("POST /trainers/{id}/edit", h.TrainerUpdate)
+
+	mux.HandleFunc("/workouts", h.WorkoutList)
 
 	srv := &http.Server{Addr: ":8080", Handler: mux}
 	err = srv.ListenAndServe()
