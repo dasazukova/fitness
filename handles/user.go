@@ -11,12 +11,12 @@ import (
 func (h *Handler) RegisterForm(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	fmt.Fprint(w, `<h1>Регистрация</h1>
-<form method="POST" action="/register">
-<p>Логин: <input name="login"></p>
-<p>Имя: <input name="userName"></p>
-<p>Пароль: <input name="password" type="password"></p>
-<button type="submit">Зарегистрироваться</button>
-</form>`)
+	<form method="POST" action="/register">
+	<p>Логин: <input name="login"></p>
+	<p>Имя: <input name="userName"></p>
+	<p>Пароль: <input name="password" type="password"></p>
+	<button type="submit">Зарегистрироваться</button>
+	</form>`)
 }
 
 func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
@@ -42,5 +42,40 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusConflict)
 		return
 	}
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+}
+
+func (h *Handler) LoginForm(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	fmt.Fprint(w, `<h1>Вход</h1>
+	<form method="POST" action="/login">
+	<p>Логин: <input name="login"></p>
+	<p>Пароль: <input name="password" type="password"></p>
+	<button type="submit">Войти</button>
+	</form>`)
+}
+
+func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
+	u, err := h.repo.UserGetByLogin(r.Context(), r.FormValue("login"))
+	if err != nil {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	if !secret.CheckPassword(u.PasswordHash, r.FormValue("password")) {
+		w.WriteHeader(http.StatusUnauthorized)
+		return
+	}
+	token, err := secret.IssueToken(u.UserId, u.Role)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name:     "token",
+		Value:    token,
+		Path:     "/",
+		HttpOnly: true,
+		MaxAge:   86400,
+	})
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
