@@ -43,6 +43,8 @@ func main() {
 	mux.HandleFunc("POST /trainers/{id}/edit", h.TrainerUpdate)
 
 	mux.HandleFunc("/workouts", h.WorkoutList)
+	mux.HandleFunc("GET /workouts/new", h.WorkoutForm)
+	mux.HandleFunc("POST /workouts/new", h.WorkoutCreate)
 
 	srv := &http.Server{Addr: ":8080", Handler: mux}
 	err = srv.ListenAndServe()

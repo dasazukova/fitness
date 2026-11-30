@@ -3,6 +3,10 @@ package handles
 import (
 	"fmt"
 	"net/http"
+	"strconv"
+	"time"
+
+	"fitness/domain"
 )
 
 func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
@@ -18,5 +22,47 @@ func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
 			wk.WorkoutId, wk.Title, wk.TrainerId, 
 			wk.StartTime.Format("02.01.2006 15:04"), wk.Seats)
 	}
+	fmt.Fprint(w, `<p><a href="/workouts/new">Добавить тренировку</a></p>`)
 }
 
+func (h *Handler) WorkoutForm(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	fmt.Fprint(w, `<h1>Новая тренировка</h1>
+<form method="POST" action="/workouts/new">
+	<p>Название: <input name="title"></p>
+	<p>Номер тренера: <input name="trainerId" type="number"></p>
+	<p>Начало: <input name="startTime" type="datetime-local"></p>
+	<p>Мест: <input name="seats" type="number"></p>
+	<button type="submit">Создать</button>
+</form>`)
+}
+
+func (h *Handler) WorkoutCreate(w http.ResponseWriter, r *http.Request) {
+	trainerId, err := strconv.Atoi(r.FormValue("trainerId"))
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	seats, err := strconv.Atoi(r.FormValue("seats"))
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	start, err := time.Parse("2006-01-02T15:04", r.FormValue("startTime"))
+	if err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
+	wk := domain.Workout{
+		Title: r.FormValue("title"),
+		TrainerId: trainerId,
+		StartTime: start,
+		Seats: seats,
+	}
+	err = h.repo.WorkoutCreate(r.Context(), &wk)
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	http.Redirect(w, r, "/workouts", http.StatusSeeOther)
+}
