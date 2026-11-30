@@ -8,6 +8,7 @@ import (
 
 	"fitness/handles"
 	"fitness/repo"
+	"fitness/middle"
 )
 
 func home(w http.ResponseWriter, r *http.Request) {
@@ -36,18 +37,18 @@ func main() {
 	mux.HandleFunc("/hello/{name}", hello)
 
 	mux.HandleFunc("/trainers", h.TrainerList)
-	mux.HandleFunc("GET /trainers/new", h.TrainerForm)
-	mux.HandleFunc("POST /trainers/new", h.TrainerCreate)
-	mux.HandleFunc("POST /trainers/{id}/delete", h.TrainerDelete)
-	mux.HandleFunc("GET /trainers/{id}/edit", h.TrainerEditForm)
-	mux.HandleFunc("POST /trainers/{id}/edit", h.TrainerUpdate)
+	mux.HandleFunc("GET /trainers/new", middle.RequireRole("admin", h.TrainerForm))
+	mux.HandleFunc("POST /trainers/new", middle.RequireRole("admin", h.TrainerCreate))
+	mux.HandleFunc("POST /trainers/{id}/delete", middle.RequireRole("admin", h.TrainerDelete))
+	mux.HandleFunc("GET /trainers/{id}/edit", middle.RequireRole("admin", h.TrainerEditForm))
+	mux.HandleFunc("POST /trainers/{id}/edit", middle.RequireRole("admin", h.TrainerUpdate))
 
 	mux.HandleFunc("/workouts", h.WorkoutList)
-	mux.HandleFunc("GET /workouts/new", h.WorkoutForm)
-	mux.HandleFunc("POST /workouts/new", h.WorkoutCreate)
-	mux.HandleFunc("POST /workouts/{id}/delete", h.WorkoutDelete)
-	mux.HandleFunc("GET /workouts/{id}/edit", h.WorkoutEditForm)
-	mux.HandleFunc("POST /workouts/{id}/edit", h.WorkoutUpdate)
+	mux.HandleFunc("GET /workouts/new", middle.RequireRole("admin", h.WorkoutForm))
+	mux.HandleFunc("POST /workouts/new", middle.RequireRole("admin", h.WorkoutCreate))
+	mux.HandleFunc("POST /workouts/{id}/delete", middle.RequireRole("admin", h.WorkoutDelete))
+	mux.HandleFunc("GET /workouts/{id}/edit", middle.RequireRole("admin", h.WorkoutEditForm))
+	mux.HandleFunc("POST /workouts/{id}/edit", middle.RequireRole("admin", h.WorkoutUpdate))
 
 	mux.HandleFunc("GET /register", h.RegisterForm)
 	mux.HandleFunc("POST /register", h.Register)
