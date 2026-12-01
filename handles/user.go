@@ -9,7 +9,7 @@ import (
 )
 
 func (h *Handler) RegisterForm(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	header(w)
 	fmt.Fprint(w, `<h1>Регистрация</h1>
 	<form method="POST" action="/register">
 	<p>Логин: <input name="login"></p>
@@ -46,7 +46,7 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) LoginForm(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	header(w)
 	fmt.Fprint(w, `<h1>Вход</h1>
 	<form method="POST" action="/login">
 	<p>Логин: <input name="login"></p>

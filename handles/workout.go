@@ -15,7 +15,7 @@ func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	header(w)
 	fmt.Fprint(w, "<h1>Тренировки</h1>")
 	for _, wk := range list {
 		fmt.Fprintf(w, `<p>%d. %s, тренер №%d, %s, мест: %d
@@ -35,7 +35,7 @@ func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) WorkoutForm(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	header(w)
 	fmt.Fprint(w, `<h1>Новая тренировка</h1>
 	<form method="POST" action="/workouts/new">
 	<p>Название: <input name="title"></p>
@@ -101,7 +101,7 @@ func (h *Handler) WorkoutEditForm(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	header(w)
 	fmt.Fprintf(w, `<h1>Изменить тренировку</h1>
 	<form method="POST" action="/workouts/%d/edit">
 	<p>Название: <input name="title" value="%s"></p>

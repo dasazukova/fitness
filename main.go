@@ -11,15 +11,6 @@ import (
 	"fitness/repo"
 )
 
-func home(w http.ResponseWriter, r *http.Request) {
-	fmt.Fprintf(w, "Добро пожаловать на страницу фитнес-центра!\n")
-}
-
-func hello(w http.ResponseWriter, r *http.Request) {
-	name := r.PathValue("name")
-	fmt.Fprintf(w, "Привет, %s!\n", name)
-}
-
 func main() {
 	err := godotenv.Load()
 	if err != nil {
@@ -33,8 +24,7 @@ func main() {
 	h := handles.New(rp)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("/{$}", home)
-	mux.HandleFunc("/hello/{name}", hello)
+	mux.HandleFunc("/{$}", h.Home)
 
 	mux.HandleFunc("/trainers", h.TrainerList)
 	mux.HandleFunc("GET /trainers/new", middle.RequireRole("admin", h.TrainerForm))

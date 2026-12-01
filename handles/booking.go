@@ -66,7 +66,7 @@ func (h *Handler) MyBookings(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	header(w)
 	fmt.Fprint(w, "<h1>Мои записи</h1>")
 		for _, wk := range list {
 		if wk.StartTime.After(time.Now()) {
