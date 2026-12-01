@@ -52,6 +52,11 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) LoginForm(w http.ResponseWriter, r *http.Request) {
+	_, err := middle.UserIdFromRequest(r)
+	if err == nil {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
 	header(w)
 	fmt.Fprint(w, `<h1>Вход</h1>
 	<form method="POST" action="/login">
