@@ -66,10 +66,12 @@ func (h *Handler) MyBookings(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	header(w)
+	header(w, r)
 	fmt.Fprint(w, "<h1>Мои записи</h1>")
-		for _, wk := range list {
-		if wk.StartTime.After(time.Now()) {
+	now := time.Now()
+	local := time.Date(now.Year(), now.Month(), now.Day(), now.Hour(), now.Minute(), now.Second(), 0, time.UTC)
+	for _, wk := range list {
+		if wk.StartTime.After(local) {
 			fmt.Fprintf(w, `<p>%s, %s
 			<form method="POST" action="/workouts/%d/cancel" style="display:inline">
 			<button type="submit">Отменить запись</button>

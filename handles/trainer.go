@@ -14,20 +14,25 @@ func (h *Handler) TrainerList(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	header(w)
+	header(w, r)
 	fmt.Fprint(w, "<h1>Тренеры</h1>")
+	admin := isAdmin(r)
 	for _, t := range list {
-		fmt.Fprintf(w, `<p>%d. %s (%s)
-		<a href="/trainers/%d/edit">Изменить</a>
-		<form method="POST" action="/trainers/%d/delete" style="display:inline">
-		<button type="submit">Удалить</button>
-		</form></p>`, t.TrainerId, t.TrainerName, t.Specialty, t.TrainerId, t.TrainerId)
+		fmt.Fprintf(w, "<p>%d. %s (%s)", t.TrainerId, t.TrainerName, t.Specialty)
+		if admin {
+			fmt.Fprintf(w, `<a href="/trainers/%d/edit">Изменить</a>
+			<form method="POST" action="/trainers/%d/delete" style="display:inline">
+			<button type="submit">Удалить</button></form>`, t.TrainerId, t.TrainerId)
+		}
+		fmt.Fprint(w, "</p>")
 	}
-	fmt.Fprint(w, `<p><a href="/trainers/new">Добавить тренера</a></p>`)
+	if admin {
+		fmt.Fprint(w, `<p><a href="/trainers/new">Добавить тренера</a></p>`)
+	}
 }
 
 func (h *Handler) TrainerForm(w http.ResponseWriter, r *http.Request) {
-	header(w)
+	header(w, r)
 	fmt.Fprint(w, `<h1>Новый тренер</h1>
 	<form method="POST" action="/trainers/new">
 	<p>Имя: <input name="trainername"></p>
@@ -74,7 +79,7 @@ func (h *Handler) TrainerEditForm(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
-	header(w)
+	header(w, r)
 	fmt.Fprintf(w, `<h1>Изменить тренера</h1>
 	<form method="POST" action="/trainers/%d/edit">
 	<p>Имя: <input name="trainerName" value="%s"></p>

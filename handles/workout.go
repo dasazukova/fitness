@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"fitness/domain"
+	"fitness/middle"
 )
 
 func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
@@ -15,27 +16,32 @@ func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
-	header(w)
+	header(w, r)
 	fmt.Fprint(w, "<h1>Тренировки</h1>")
+	admin := isAdmin(r)
+	_, role := middle.CurrentUser(r)
 	for _, wk := range list {
-		fmt.Fprintf(w, `<p>%d. %s, тренер №%d, %s, мест: %d
-		<form method="POST" action="/workouts/%d/book" style="display:inline">
-		<button type="submit">Записаться</button>
-		</form>
-		<a href="/workouts/%d/edit">Изменить</a>
-		<form method="POST" action="/workouts/%d/delete" style="display:inline">
-		<button type="submit">Удалить</button>
-		</form></p>`,
+		fmt.Fprintf(w, "<p>%d. %s, тренер №%d, %s, мест: %d",
 			wk.WorkoutId, wk.Title, wk.TrainerId,
-			wk.StartTime.Format("02.01.2006 15:04"), wk.Seats,
-			wk.WorkoutId, wk.WorkoutId, wk.WorkoutId)
+			wk.StartTime.Format("02.01.2006 15:04"), wk.Seats)
+		if role != "" {
+			fmt.Fprintf(w, ` <form method="POST" action="/workouts/%d/book" style="display:inline">
+			<button type="submit">Записаться</button></form>`, wk.WorkoutId)
+		}
+		if admin {
+			fmt.Fprintf(w, ` <a href="/workouts/%d/edit">Изменить</a>
+			<form method="POST" action="/workouts/%d/delete" style="display:inline">
+			<button type="submit">Удалить</button></form>`, wk.WorkoutId, wk.WorkoutId)
+		}
+		fmt.Fprint(w, "</p>")
 	}
-	fmt.Fprint(w, `<p><a href="/workouts/new">Добавить тренировку</a></p>`)
-	fmt.Fprint(w, `<p><a href="/my">Мои записи</a></p>`)
+	if admin {
+		fmt.Fprint(w, `<p><a href="/workouts/new">Добавить тренировку</a></p>`)
+	}
 }
 
 func (h *Handler) WorkoutForm(w http.ResponseWriter, r *http.Request) {
-	header(w)
+	header(w, r)
 	fmt.Fprint(w, `<h1>Новая тренировка</h1>
 	<form method="POST" action="/workouts/new">
 	<p>Название: <input name="title"></p>
@@ -57,7 +63,7 @@ func (h *Handler) WorkoutCreate(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	start, err := time.Parse("2006-01-02T15:04", r.FormValue("startTime"))
+	start, err := time.ParseInLocation("2006-01-02T15:04", r.FormValue("startTime"), time.Local)
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		return
@@ -101,7 +107,7 @@ func (h *Handler) WorkoutEditForm(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
-	header(w)
+	header(w, r)
 	fmt.Fprintf(w, `<h1>Изменить тренировку</h1>
 	<form method="POST" action="/workouts/%d/edit">
 	<p>Название: <input name="title" value="%s"></p>
@@ -129,7 +135,7 @@ func (h *Handler) WorkoutUpdate(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusBadRequest)
 		return
 	}
-	start, err := time.Parse("2006-01-02T15:04", r.FormValue("startTime"))
+	start, err := time.ParseInLocation("2006-01-02T15:04", r.FormValue("startTime"), time.Local)
 	if err != nil {
 		w.WriteHeader(http.StatusBadRequest)
 		return

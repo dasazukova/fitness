@@ -13,7 +13,8 @@ func (r *Repo) BookingCreate(ctx context.Context, userId int, workoutId int) err
 	res, err := r.Db.ExecContext(
 		ctx,
 		`INSERT INTO bookings (user_id, workout_id) SELECT $1, $2
-		WHERE (SELECT start_time FROM workouts WHERE workout_id = $2) > NOW()
+		WHERE (SELECT start_time FROM workouts WHERE workout_id = $2) > 
+		NOW() AT TIME ZONE 'Europe/Moscow'
 		AND (SELECT COUNT(*) FROM bookings WHERE workout_id = $2)
 		< (SELECT seats FROM workouts WHERE workout_id = $2)`,
 		userId,

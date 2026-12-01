@@ -15,7 +15,7 @@ func (h *Handler) RegisterForm(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
-	header(w)
+	header(w, r)
 	fmt.Fprint(w, `<h1>Регистрация</h1>
 	<form method="POST" action="/register">
 	<p>Логин: <input name="login"></p>
@@ -57,7 +57,7 @@ func (h *Handler) LoginForm(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
-	header(w)
+	header(w, r)
 	fmt.Fprint(w, `<h1>Вход</h1>
 	<form method="POST" action="/login">
 	<p>Логин: <input name="login"></p>

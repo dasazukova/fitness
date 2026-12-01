@@ -36,3 +36,15 @@ func UserIdFromRequest(r *http.Request) (int, error) {
 	userId, _, err := secret.ParseToken(cookie.Value)
 	return userId, err
 }
+
+func CurrentUser(r *http.Request) (int, string) {
+	cookie, err := r.Cookie("token")
+	if err != nil {
+		return 0, ""
+	}
+	userId, role, err := secret.ParseToken(cookie.Value)
+	if err != nil {
+		return 0, ""
+	}
+	return userId, role
+}
