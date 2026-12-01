@@ -19,15 +19,19 @@ func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprint(w, "<h1>Тренировки</h1>")
 	for _, wk := range list {
 		fmt.Fprintf(w, `<p>%d. %s, тренер №%d, %s, мест: %d
+		<form method="POST" action="/workouts/%d/book" style="display:inline">
+		<button type="submit">Записаться</button>
+		</form>
 		<a href="/workouts/%d/edit">Изменить</a>
 		<form method="POST" action="/workouts/%d/delete" style="display:inline">
 		<button type="submit">Удалить</button>
 		</form></p>`,
 			wk.WorkoutId, wk.Title, wk.TrainerId,
 			wk.StartTime.Format("02.01.2006 15:04"), wk.Seats,
-			wk.WorkoutId, wk.WorkoutId)
+			wk.WorkoutId, wk.WorkoutId, wk.WorkoutId)
 	}
 	fmt.Fprint(w, `<p><a href="/workouts/new">Добавить тренировку</a></p>`)
+	fmt.Fprint(w, `<p><a href="/my">Мои записи</a></p>`)
 }
 
 func (h *Handler) WorkoutForm(w http.ResponseWriter, r *http.Request) {

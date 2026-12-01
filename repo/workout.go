@@ -19,7 +19,8 @@ func (r *Repo) WorkoutCreate(ctx context.Context, w *domain.Workout) error {
 }
 
 func (r *Repo) WorkoutList(ctx context.Context) ([]domain.Workout, error) {
-	rows, err := r.Db.QueryContext(ctx, "SELECT workout_id, title, trainer_id, start_time, seats FROM workouts")
+	rows, err := r.Db.QueryContext(ctx, `SELECT workout_id, title, trainer_id, start_time, seats
+	FROM workouts WHERE start_time > NOW() ORDER BY start_time`)
 	if err != nil {
 		return nil, err
 	}

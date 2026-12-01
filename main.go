@@ -56,6 +56,10 @@ func main() {
 	mux.HandleFunc("GET /login", h.LoginForm)
 	mux.HandleFunc("POST /login", h.Login)
 
+	mux.HandleFunc("POST /workouts/{id}/book", middle.RequireRole("client", h.Book))
+	mux.HandleFunc("POST /workouts/{id}/cancel", middle.RequireRole("client", h.Cancel))
+	mux.HandleFunc("GET /my", middle.RequireRole("client", h.MyBookings))
+
 	srv := &http.Server{Addr: ":8080", Handler: mux}
 	err = srv.ListenAndServe()
 	if err != nil {

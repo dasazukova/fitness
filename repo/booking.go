@@ -7,13 +7,14 @@ import (
 	"fitness/domain"
 )
 
-var ErrNoSeats = errors.New("нет свободных мест")
+var ErrNoSeats = errors.New("Запись невозможна: мест нет или тренировка уже прошла")
 
 func (r *Repo) BookingCreate(ctx context.Context, userId int, workoutId int) error {
 	res, err := r.Db.ExecContext(
 		ctx,
-		`INSERT INTO bookings (user_id, workout_id) SELECT $1, $2 
-		WHERE (SELECT COUNT(*) FROM bookings WHERE workout_id = $2)
+		`INSERT INTO bookings (user_id, workout_id) SELECT $1, $2
+		WHERE (SELECT start_time FROM workouts WHERE workout_id = $2) > NOW()
+		AND (SELECT COUNT(*) FROM bookings WHERE workout_id = $2)
 		< (SELECT seats FROM workouts WHERE workout_id = $2)`,
 		userId,
 		workoutId,
