@@ -5,10 +5,16 @@ import (
 	"net/http"
 
 	"fitness/domain"
+	"fitness/middle"
 	"fitness/secret"
 )
 
 func (h *Handler) RegisterForm(w http.ResponseWriter, r *http.Request) {
+	_, err := middle.UserIdFromRequest(r)
+	if err == nil {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
 	header(w)
 	fmt.Fprint(w, `<h1>Регистрация</h1>
 	<form method="POST" action="/register">
