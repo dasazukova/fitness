@@ -27,3 +27,12 @@ func RequireRole(role string, next http.HandlerFunc) http.HandlerFunc {
 		next(w, r)
 	}
 }
+
+func UserIdFromRequest(r *http.Request) (int, error) {
+	cookie, err := r.Cookie("token")
+	if err != nil {
+		return 0, err
+	}
+	userId, _, err := secret.ParseToken(cookie.Value)
+	return userId, err
+}
