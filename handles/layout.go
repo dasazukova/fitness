@@ -10,7 +10,8 @@ import (
 func header(w http.ResponseWriter, r *http.Request) {
 	_, role := middle.CurrentUser(r)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	fmt.Fprint(w, `<nav>
+	fmt.Fprint(w, `<link rel="stylesheet" href="/static/style.css">
+	<nav>
 	<a href="/">Главная</a>
 	<a href="/trainers">Тренеры</a>
 	<a href="/workouts">Тренировки</a>`)

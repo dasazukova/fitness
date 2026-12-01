@@ -51,6 +51,8 @@ func main() {
 	mux.HandleFunc("POST /workouts/{id}/cancel", middle.RequireRole("client", h.Cancel))
 	mux.HandleFunc("GET /my", middle.RequireRole("client", h.MyBookings))
 
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir("static"))))
+
 	srv := &http.Server{Addr: ":8080", Handler: mux}
 	err = srv.ListenAndServe()
 	if err != nil {
