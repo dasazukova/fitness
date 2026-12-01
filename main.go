@@ -7,8 +7,8 @@ import (
 	"github.com/joho/godotenv"
 
 	"fitness/handles"
-	"fitness/repo"
 	"fitness/middle"
+	"fitness/repo"
 )
 
 func home(w http.ResponseWriter, r *http.Request) {
