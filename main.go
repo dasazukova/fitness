@@ -55,6 +55,7 @@ func main() {
 
 	mux.HandleFunc("GET /login", h.LoginForm)
 	mux.HandleFunc("POST /login", h.Login)
+	mux.HandleFunc("GET /logout", h.Logout)
 
 	mux.HandleFunc("POST /workouts/{id}/book", middle.RequireRole("client", h.Book))
 	mux.HandleFunc("POST /workouts/{id}/cancel", middle.RequireRole("client", h.Cancel))
