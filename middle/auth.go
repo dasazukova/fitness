@@ -19,7 +19,7 @@ func RequireRole(role string, next http.HandlerFunc) http.HandlerFunc {
 			http.Redirect(w, r, "/login", http.StatusSeeOther)
 			return
 		}
-		if role == "admin" && userRole != "admin" {
+		if userRole != role && userRole != "admin" {
 			w.WriteHeader(http.StatusForbidden)
 			fmt.Fprint(w, "Доступ запрещён")
 			return

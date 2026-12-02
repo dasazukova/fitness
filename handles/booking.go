@@ -3,6 +3,7 @@ package handles
 import (
 	"errors"
 	"fmt"
+	"html"
 	"net/http"
 	"strconv"
 	"time"
@@ -75,10 +76,10 @@ func (h *Handler) MyBookings(w http.ResponseWriter, r *http.Request) {
 			fmt.Fprintf(w, `<p>%s, %s
 			<form method="POST" action="/workouts/%d/cancel" style="display:inline">
 			<button type="submit">Отменить запись</button>
-			</form></p>`, wk.Title, wk.StartTime.Format("02.01.2006 15:04"), wk.WorkoutId)
+			</form></p>`, html.EscapeString(wk.Title), wk.StartTime.Format("02.01.2006 15:04"), wk.WorkoutId)
 		} else {
 			fmt.Fprintf(w, "<p>%s, %s (прошла)</p>",
-				wk.Title, wk.StartTime.Format("02.01.2006 15:04"))
+				html.EscapeString(wk.Title), wk.StartTime.Format("02.01.2006 15:04"))
 		}
 	}
 	fmt.Fprint(w, `<p><a href="/workouts">К списку тренировок</a></p>`)

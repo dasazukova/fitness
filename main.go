@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"os"
 
 	"github.com/joho/godotenv"
 
@@ -15,6 +16,10 @@ func main() {
 	err := godotenv.Load()
 	if err != nil {
 		panic(err)
+	}
+
+	if os.Getenv("JWT_SECRET") == "" {
+		panic("JWT_SECRET не задан в .env")
 	}
 
 	rp := repo.New()

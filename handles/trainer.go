@@ -2,6 +2,7 @@ package handles
 
 import (
 	"fmt"
+	"html"
 	"net/http"
 	"strconv"
 
@@ -18,7 +19,7 @@ func (h *Handler) TrainerList(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprint(w, "<h1>Тренеры</h1>")
 	admin := isAdmin(r)
 	for _, t := range list {
-		fmt.Fprintf(w, "<p>%d. %s (%s)", t.TrainerId, t.TrainerName, t.Specialty)
+		fmt.Fprintf(w, "<p>%d. %s (%s)", t.TrainerId, html.EscapeString(t.TrainerName), html.EscapeString(t.Specialty))
 		if admin {
 			fmt.Fprintf(w, `<a href="/trainers/%d/edit">Изменить</a>
 			<form method="POST" action="/trainers/%d/delete" style="display:inline">
@@ -85,7 +86,7 @@ func (h *Handler) TrainerEditForm(w http.ResponseWriter, r *http.Request) {
 	<p>Имя: <input name="trainerName" value="%s"></p>
 	<p>Специализация: <input name="specialty" value="%s"></p>
 	<button type="submit">Сохранить</button>
-	</form>`, t.TrainerId, t.TrainerName, t.Specialty)
+	</form>`, t.TrainerId, html.EscapeString(t.TrainerName), html.EscapeString(t.Specialty))
 }
 
 func (h *Handler) TrainerUpdate(w http.ResponseWriter, r *http.Request) {

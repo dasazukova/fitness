@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 	"time"
+	"html"
 
 	"fitness/domain"
 	"fitness/middle"
@@ -22,7 +23,7 @@ func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
 	_, role := middle.CurrentUser(r)
 	for _, wk := range list {
 		fmt.Fprintf(w, "<p>%d. %s, тренер №%d, %s, мест: %d",
-			wk.WorkoutId, wk.Title, wk.TrainerId,
+			wk.WorkoutId, html.EscapeString(wk.Title), wk.TrainerId,
 			wk.StartTime.Format("02.01.2006 15:04"), wk.Seats)
 		if role != "" {
 			fmt.Fprintf(w, ` <form method="POST" action="/workouts/%d/book" style="display:inline">
@@ -115,7 +116,7 @@ func (h *Handler) WorkoutEditForm(w http.ResponseWriter, r *http.Request) {
 	<p>Начало: <input name="startTime" type="datetime-local" value="%s"></p>
 	<p>Мест: <input name="seats" type="number" value="%d"></p>
 	<button type="submit">Сохранить</button>
-	</form>`, wk.WorkoutId, wk.Title, wk.TrainerId,
+	</form>`, wk.WorkoutId, html.EscapeString(wk.Title), wk.TrainerId,
 		wk.StartTime.Format("2006-01-02T15:04"), wk.Seats)
 }
 
