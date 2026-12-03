@@ -24,14 +24,18 @@ func (h *Handler) Book(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	err = h.repo.BookingCreate(r.Context(), userId, workoutId)
-	if errors.Is(err, repo.ErrNoSeats) {
-		w.WriteHeader(http.StatusConflict)
-		fmt.Fprint(w, "Свободных мест нет")
+		if errors.Is(err, repo.ErrNoSeats) {
+		header(w, r)
+		fmt.Fprint(w, `<h1>Запись невозможна</h1>
+		<p>Мест нет или тренировка уже прошла.</p>
+		<p><a href="/workouts">К списку тренировок</a></p>`)
 		return
 	}
 	if err != nil {
-		w.WriteHeader(http.StatusConflict)
-		fmt.Fprint(w, "Вы уже записаны на эту тренировку")
+		header(w, r)
+		fmt.Fprint(w, `<h1>Вы уже записаны</h1>
+		<p>Вы уже записаны на эту тренировку.</p>
+		<p><a href="/my">Мои записи</a></p>`)
 		return
 	}
 	http.Redirect(w, r, "/my", http.StatusSeeOther)

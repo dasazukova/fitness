@@ -5,6 +5,7 @@ import (
 	"html"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"fitness/domain"
 )
@@ -19,13 +20,13 @@ func (h *Handler) TrainerList(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprint(w, "<h1>Тренеры</h1>")
 	admin := isAdmin(r)
 	for _, t := range list {
-		fmt.Fprintf(w, "<p>%d. %s (%s)", t.TrainerId, html.EscapeString(t.TrainerName), html.EscapeString(t.Specialty))
+		fmt.Fprintf(w, `<div class="card">%s (%s)`, html.EscapeString(t.TrainerName), html.EscapeString(t.Specialty))
 		if admin {
-			fmt.Fprintf(w, `<a href="/trainers/%d/edit">Изменить</a>
+			fmt.Fprintf(w, ` <a href="/trainers/%d/edit">Изменить</a>
 			<form method="POST" action="/trainers/%d/delete" style="display:inline">
 			<button type="submit">Удалить</button></form>`, t.TrainerId, t.TrainerId)
 		}
-		fmt.Fprint(w, "</p>")
+		fmt.Fprint(w, "</div>")
 	}
 	if admin {
 		fmt.Fprint(w, `<p><a href="/trainers/new">Добавить тренера</a></p>`)
@@ -46,6 +47,10 @@ func (h *Handler) TrainerCreate(w http.ResponseWriter, r *http.Request) {
 	t := domain.Trainer{
 		TrainerName: r.FormValue("trainername"),
 		Specialty:   r.FormValue("specialty"),
+	}
+	if strings.TrimSpace(t.TrainerName) == "" || strings.TrimSpace(t.Specialty) == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		return
 	}
 	err := h.repo.TrainerCreate(r.Context(), &t)
 	if err != nil {
@@ -99,6 +104,10 @@ func (h *Handler) TrainerUpdate(w http.ResponseWriter, r *http.Request) {
 		TrainerId:   id,
 		TrainerName: r.FormValue("trainerName"),
 		Specialty:   r.FormValue("specialty"),
+	}
+	if strings.TrimSpace(t.TrainerName) == "" || strings.TrimSpace(t.Specialty) == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		return
 	}
 	err = h.repo.TrainerUpdate(r.Context(), &t)
 	if err != nil {

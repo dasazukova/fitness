@@ -2,10 +2,11 @@ package handles
 
 import (
 	"fmt"
+	"html"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
-	"html"
 
 	"fitness/domain"
 	"fitness/middle"
@@ -22,9 +23,8 @@ func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
 	admin := isAdmin(r)
 	_, role := middle.CurrentUser(r)
 	for _, wk := range list {
-		fmt.Fprintf(w, "<p>%d. %s, тренер №%d, %s, мест: %d",
-			wk.WorkoutId, html.EscapeString(wk.Title), wk.TrainerId,
-			wk.StartTime.Format("02.01.2006 15:04"), wk.Seats)
+		fmt.Fprintf(w, `<div class="card"><b>%s</b>, %s, мест: %d`,
+			html.EscapeString(wk.Title), wk.StartTime.Format("02.01.2006 15:04"), wk.Seats)
 		if role != "" {
 			fmt.Fprintf(w, ` <form method="POST" action="/workouts/%d/book" style="display:inline">
 			<button type="submit">Записаться</button></form>`, wk.WorkoutId)
@@ -34,7 +34,7 @@ func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
 			<form method="POST" action="/workouts/%d/delete" style="display:inline">
 			<button type="submit">Удалить</button></form>`, wk.WorkoutId, wk.WorkoutId)
 		}
-		fmt.Fprint(w, "</p>")
+		fmt.Fprint(w, "</div>")
 	}
 	if admin {
 		fmt.Fprint(w, `<p><a href="/workouts/new">Добавить тренировку</a></p>`)
@@ -43,14 +43,14 @@ func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) WorkoutForm(w http.ResponseWriter, r *http.Request) {
 	header(w, r)
-	fmt.Fprint(w, `<h1>Новая тренировка</h1>
-	<form method="POST" action="/workouts/new">
+	fmt.Fprintf(w, `<h1>Новая тренировка</h1>
+    <form method="POST" action="/workouts/new">
 	<p>Название: <input name="title"></p>
-	<p>Номер тренера: <input name="trainerId" type="number"></p>
+	<p>Тренер: %s</p>
 	<p>Начало: <input name="startTime" type="datetime-local"></p>
 	<p>Мест: <input name="seats" type="number"></p>
 	<button type="submit">Создать</button>
-	</form>`)
+	</form>`, h.trainerSelect(r, 0))
 }
 
 func (h *Handler) WorkoutCreate(w http.ResponseWriter, r *http.Request) {
@@ -74,6 +74,10 @@ func (h *Handler) WorkoutCreate(w http.ResponseWriter, r *http.Request) {
 		TrainerId: trainerId,
 		StartTime: start,
 		Seats:     seats,
+	}
+	if strings.TrimSpace(wk.Title) == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		return
 	}
 	err = h.repo.WorkoutCreate(r.Context(), &wk)
 	if err != nil {
@@ -148,10 +152,31 @@ func (h *Handler) WorkoutUpdate(w http.ResponseWriter, r *http.Request) {
 		StartTime: start,
 		Seats:     seats,
 	}
+	if strings.TrimSpace(wk.Title) == "" {
+		w.WriteHeader(http.StatusBadRequest)
+		return
+	}
 	err = h.repo.WorkoutUpdate(r.Context(), &wk)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
 		return
 	}
 	http.Redirect(w, r, "/workouts", http.StatusSeeOther)
+}
+
+func (h *Handler) trainerSelect(r *http.Request, selected int) string {
+	list, err := h.repo.TrainerList(r.Context())
+	if err != nil {
+		return ""
+	}
+	s := `<select name="trainerId">`
+	for _, t := range list {
+		mark := ""
+		if t.TrainerId == selected {
+			mark = " selected"
+		}
+		s += fmt.Sprintf(`<option value="%d"%s>%s</option>`,
+			t.TrainerId, mark, html.EscapeString(t.TrainerName))
+	}
+	return s + `</select>`
 }
