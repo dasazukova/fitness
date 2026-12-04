@@ -22,9 +22,15 @@ func (h *Handler) WorkoutList(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprint(w, "<h1>Тренировки</h1>")
 	admin := isAdmin(r)
 	_, role := middle.CurrentUser(r)
+	trainers, _ := h.repo.TrainerList(r.Context())
+	names := map[int]string{}
+	for _, t := range trainers {
+		names[t.TrainerId] = t.TrainerName
+	}
 	for _, wk := range list {
-		fmt.Fprintf(w, `<div class="card"><b>%s</b>, %s, мест: %d`,
-			html.EscapeString(wk.Title), wk.StartTime.Format("02.01.2006 15:04"), wk.Seats)
+		fmt.Fprintf(w, `<div class="card"><b>%s</b>, тренер: %s, %s, мест: %d`,
+			html.EscapeString(wk.Title), html.EscapeString(names[wk.TrainerId]),
+			wk.StartTime.Format("02.01.2006 15:04"), wk.Seats)
 		if role != "" {
 			fmt.Fprintf(w, ` <form method="POST" action="/workouts/%d/book" style="display:inline">
 			<button type="submit">Записаться</button></form>`, wk.WorkoutId)
@@ -116,11 +122,11 @@ func (h *Handler) WorkoutEditForm(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprintf(w, `<h1>Изменить тренировку</h1>
 	<form method="POST" action="/workouts/%d/edit">
 	<p>Название: <input name="title" value="%s"></p>
-	<p>Номер тренера: <input name="trainerId" type="number" value="%d"></p>
+	<p>Тренер: %s</p>
 	<p>Начало: <input name="startTime" type="datetime-local" value="%s"></p>
 	<p>Мест: <input name="seats" type="number" value="%d"></p>
 	<button type="submit">Сохранить</button>
-	</form>`, wk.WorkoutId, html.EscapeString(wk.Title), wk.TrainerId,
+	</form>`, wk.WorkoutId, html.EscapeString(wk.Title), h.trainerSelect(r, wk.TrainerId),
 		wk.StartTime.Format("2006-01-02T15:04"), wk.Seats)
 }
 
